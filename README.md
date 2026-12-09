@@ -61,32 +61,61 @@ Pure NumPy tracks TensorFlow / Keras loss and accuracy trajectories across epoch
 ## Mathematical Formulation
 
 ### 1. Forward Propagation
-Given a mini-batch $a^{[0]} = X \in \mathbb{R}^{m \times d_{\text{in}}}$:
-$$z^{[l]} = a^{[l-1]} W^{[l]} + b^{[l]}, \quad a^{[l]} = g^{[l]}(z^{[l]}), \quad l = 1, \dots, L$$
+Given a mini-batch $a^{[0]} = X \in \mathbb{R}^{m \times d_{\mathrm{in}}}$:
+
+$$
+z^{[l]} = a^{[l-1]} W^{[l]} + b^{[l]}, \quad a^{[l]} = g^{[l]}(z^{[l]}), \quad l = 1, \dots, L
+$$
+
 * **Hidden Layers (ReLU):** $g(z) = \max(0, z)$
 * **Output Layer (Sigmoid — Binary & OvA):** $\sigma(z) = \frac{1}{1 + e^{-z}}$
-* **Output Layer (Softmax — Categorical):** $\operatorname{softmax}(z)_k = \frac{e^{z_k - \max_j z_j}}{\sum_{j=1}^K e^{z_j - \max_j z_j}}$
+* **Output Layer (Softmax — Categorical):** $\mathrm{softmax}(z)_k = \frac{e^{z_k - \max_j z_j}}{\sum_{j=1}^K e^{z_j - \max_j z_j}}$
 
 ### 2. Weight Initialization
 Weights are sampled from a truncated normal distribution on $[-2\sigma, 2\sigma]$ with truncation standard-deviation factor:
-$$c = \sqrt{\operatorname{Var}(Z \mid |Z| \le 2)} = \sqrt{1 - \frac{4\phi(2)}{2\Phi(2) - 1}} \approx 0.8796$$
-* **He Normal (ReLU):** $\sigma_{\text{sample}} = \frac{1}{c}\sqrt{\frac{2}{n^{[l-1]}}}$
-* **Glorot / Xavier Normal (Sigmoid / Softmax):** $\sigma_{\text{sample}} = \frac{1}{c}\sqrt{\frac{2}{n^{[l-1]} + n^{[l]}}}$
+
+$$
+c = \sqrt{\mathrm{Var}(Z \mid |Z| \le 2)} = \sqrt{1 - \frac{4\phi(2)}{2\Phi(2) - 1}} \approx 0.8796
+$$
+
+* **He Normal (ReLU):** $\sigma_{\mathrm{sample}} = \frac{1}{c}\sqrt{\frac{2}{n^{[l-1]}}}$
+* **Glorot / Xavier Normal (Sigmoid / Softmax):** $\sigma_{\mathrm{sample}} = \frac{1}{c}\sqrt{\frac{2}{n^{[l-1]} + n^{[l]}}}$
 
 ### 3. Loss Functions & Output Gradients
 With $\delta_i^{[L]} \triangleq m \frac{\partial \mathcal{L}}{\partial z_i^{[L]}}$ for batch size $m$ and $K$ output units:
-* **BCE + Sigmoid:**
-  $$\mathcal{L}_{\text{BCE}} = -\frac{1}{m K} \sum_{i=1}^m \sum_{k=1}^K \left[ y_{ik} \log(\hat{y}_{ik}) + (1 - y_{ik}) \log(1 - \hat{y}_{ik}) \right] \implies \delta_i^{[L]} = \frac{1}{K}(\hat{y}_i - y_i)$$
-* **MSE + Sigmoid:**
-  $$\mathcal{L}_{\text{MSE}} = \frac{1}{m K} \sum_{i=1}^m \sum_{k=1}^K (y_{ik} - \hat{y}_{ik})^2 \implies \delta_i^{[L]} = \frac{2}{K}(\hat{y}_i - y_i) \odot \hat{y}_i(1 - \hat{y}_i)$$
-* **CCE + Softmax (one-hot targets, $\sum_k y_{ik} = 1$):**
-  $$\mathcal{L}_{\text{CCE}} = -\frac{1}{m} \sum_{i=1}^m \sum_{k=1}^K y_{ik} \log(\hat{y}_{ik}) \implies \delta_i^{[L]} = \hat{y}_i - y_i$$
+
+**BCE + Sigmoid:**
+
+$$
+\mathcal{L}_{\mathrm{BCE}} = -\frac{1}{m K} \sum_{i=1}^m \sum_{k=1}^K \left[ y_{ik} \log(\hat{y}_{ik}) + (1 - y_{ik}) \log(1 - \hat{y}_{ik}) \right] \implies \delta_i^{[L]} = \frac{1}{K}(\hat{y}_i - y_i)
+$$
+
+**MSE + Sigmoid:**
+
+$$
+\mathcal{L}_{\mathrm{MSE}} = \frac{1}{m K} \sum_{i=1}^m \sum_{k=1}^K (y_{ik} - \hat{y}_{ik})^2 \implies \delta_i^{[L]} = \frac{2}{K}(\hat{y}_i - y_i) \odot \hat{y}_i(1 - \hat{y}_i)
+$$
+
+**CCE + Softmax** (one-hot targets, $\sum_k y_{ik} = 1$):
+
+$$
+\mathcal{L}_{\mathrm{CCE}} = -\frac{1}{m} \sum_{i=1}^m \sum_{k=1}^K y_{ik} \log(\hat{y}_{ik}) \implies \delta_i^{[L]} = \hat{y}_i - y_i
+$$
 
 ### 4. Backpropagation & SGD Updates
 For hidden layers $l = L-1, \dots, 1$:
-$$\delta^{[l]} = \left( \delta^{[l+1]} (W^{[l+1]})^T \right) \odot \mathbb{I}(z^{[l]} > 0)$$
-$$\frac{\partial \mathcal{L}}{\partial W^{[l]}} = \frac{1}{m} (a^{[l-1]})^T \delta^{[l]}, \quad \frac{\partial \mathcal{L}}{\partial b^{[l]}} = \frac{1}{m} \sum_{i=1}^m \delta_i^{[l]}$$
-$$W^{[l]} \leftarrow W^{[l]} - \eta \frac{\partial \mathcal{L}}{\partial W^{[l]}}, \quad b^{[l]} \leftarrow b^{[l]} - \eta \frac{\partial \mathcal{L}}{\partial b^{[l]}}$$
+
+$$
+\delta^{[l]} = \left( \delta^{[l+1]} (W^{[l+1]})^T \right) \odot \mathbb{I}(z^{[l]} > 0)
+$$
+
+$$
+\frac{\partial \mathcal{L}}{\partial W^{[l]}} = \frac{1}{m} (a^{[l-1]})^T \delta^{[l]}, \quad \frac{\partial \mathcal{L}}{\partial b^{[l]}} = \frac{1}{m} \sum_{i=1}^m \delta_i^{[l]}
+$$
+
+$$
+W^{[l]} \leftarrow W^{[l]} - \eta \frac{\partial \mathcal{L}}{\partial W^{[l]}}, \quad b^{[l]} \leftarrow b^{[l]} - \eta \frac{\partial \mathcal{L}}{\partial b^{[l]}}
+$$
 
 ---
 
