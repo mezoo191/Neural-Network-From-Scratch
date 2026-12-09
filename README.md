@@ -69,7 +69,7 @@ $$
 
 * **Hidden Layers (ReLU):** $g(z) = \max(0, z)$
 * **Output Layer (Sigmoid — Binary & OvA):** $\sigma(z) = \frac{1}{1 + e^{-z}}$
-* **Output Layer (Softmax — Categorical):** $\mathrm{softmax}(z)_k = \frac{e^{z_k - \max_j z_j}}{\sum_{j=1}^K e^{z_j - \max_j z_j}}$
+* **Output Layer (Softmax — Categorical):** $`\mathrm{softmax}(z)_k = \frac{e^{z_k - \max_j z_j}}{\sum_{j=1}^K e^{z_j - \max_j z_j}}`$
 
 ### 2. Weight Initialization
 Weights are sampled from a truncated normal distribution on $[-2\sigma, 2\sigma]$ with truncation standard-deviation factor:
