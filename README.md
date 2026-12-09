@@ -12,20 +12,20 @@ A vectorized **Multilayer Perceptron (MLP)** implemented from first principles i
 
 ## Multi-Seed Benchmark Summary
 
-Evaluated across **5 random seeds** (`[42, 101, 202, 303, 404]`) on identical stratified hold-out test sets using `scikit-learn` accuracy and Macro F1:
+Evaluated across **5 random seeds** (`[42, 101, 202, 303, 404]`) on identical stratified hold-out test sets using `scikit-learn` accuracy and Macro F1 (TensorFlow running with standard oneDNN CPU optimizations enabled; recorded runtimes include per-epoch diagnostic evaluation symmetrically for both frameworks):
 
 | Task / Dataset | Architecture | Loss | Implementation | Test Accuracy (%) | Test Macro F1 | Training Time (s) |
 |---|---|---|---|:---:|:---:|:---:|
-| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | **NumPy Scratch MLP** | **100.00% ± 0.00%** | **1.0000 ± 0.0000** | **0.049s ± 0.005s** |
-| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | TensorFlow / Keras | 100.00% ± 0.00% | 1.0000 ± 0.0000 | 4.592s ± 0.309s |
-| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | **NumPy Scratch MLP** | **99.82% ± 0.07%** | **0.9982 ± 0.0008** | **0.579s ± 0.087s** |
-| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | TensorFlow / Keras | 99.88% ± 0.04% | 0.9988 ± 0.0004 | 2.780s ± 0.381s |
-| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE (OvA) | **NumPy Scratch MLP** | **96.00% ± 2.49%** | **0.9600 ± 0.0249** | **0.116s ± 0.009s** |
-| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE (OvA) | TensorFlow / Keras | 96.67% ± 2.11% | 0.9666 ± 0.0211 | 8.464s ± 0.100s |
-| **MNIST 10-Class** (*OvA BCE*) | $784 \to 64 \to 10$ | BCE (OvA) | **NumPy Scratch MLP** | **93.31% ± 0.29%** | **0.9323 ± 0.0029** | **4.795s ± 0.088s** |
-| **MNIST 10-Class** (*OvA BCE*) | $784 \to 64 \to 10$ | BCE (OvA) | TensorFlow / Keras | 93.44% ± 0.11% | 0.9335 ± 0.0012 | 8.266s ± 0.273s |
-| **MNIST 10-Class** (*Softmax CCE*) | $784 \to 64 \to 10$ | CCE (Softmax) | **NumPy Scratch MLP** | **95.03% ± 0.41%** | **0.9497 ± 0.0042** | **4.869s ± 0.042s** |
-| **MNIST 10-Class** (*Softmax CCE*) | $784 \to 64 \to 10$ | CCE (Softmax) | TensorFlow / Keras | 94.70% ± 0.42% | 0.9464 ± 0.0042 | 8.103s ± 0.233s |
+| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | **NumPy Scratch MLP** | **100.00% ± 0.00%** | **1.0000 ± 0.0000** | **0.073s ± 0.023s** |
+| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | TensorFlow / Keras | 100.00% ± 0.00% | 1.0000 ± 0.0000 | 5.481s ± 0.566s |
+| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | **NumPy Scratch MLP** | **99.82% ± 0.07%** | **0.9982 ± 0.0008** | **0.623s ± 0.016s** |
+| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | TensorFlow / Keras | 99.88% ± 0.04% | 0.9988 ± 0.0004 | 2.599s ± 0.063s |
+| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE (OvA) | **NumPy Scratch MLP** | **96.00% ± 2.49%** | **0.9600 ± 0.0249** | **0.179s ± 0.050s** |
+| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE (OvA) | TensorFlow / Keras | 96.67% ± 2.11% | 0.9666 ± 0.0211 | 10.228s ± 0.991s |
+| **MNIST 10-Class** (*OvA BCE*) | $784 \to 64 \to 10$ | BCE (OvA) | **NumPy Scratch MLP** | **93.31% ± 0.29%** | **0.9323 ± 0.0029** | **4.680s ± 0.207s** |
+| **MNIST 10-Class** (*OvA BCE*) | $784 \to 64 \to 10$ | BCE (OvA) | TensorFlow / Keras | 93.44% ± 0.11% | 0.9335 ± 0.0012 | 7.431s ± 0.876s |
+| **MNIST 10-Class** (*Softmax CCE*) | $784 \to 64 \to 10$ | CCE (Softmax) | **NumPy Scratch MLP** | **95.03% ± 0.41%** | **0.9497 ± 0.0042** | **4.473s ± 0.107s** |
+| **MNIST 10-Class** (*Softmax CCE*) | $784 \to 64 \to 10$ | CCE (Softmax) | TensorFlow / Keras | 94.66% ± 0.40% | 0.9460 ± 0.0040 | 8.492s ± 0.540s |
 
 ![5-Seed Accuracy and Training Latency Comparison](assets/benchmark_summary.png)
 
@@ -34,7 +34,7 @@ Evaluated across **5 random seeds** (`[42, 101, 202, 303, 404]`) on identical st
 ## Visual Highlights
 
 ### BCE vs. MSE Output Gradient Saturation ($b^{[L]} = -4.5$)
-Under adverse saturated initialization ($\hat{y} \approx 0.011$), BCE sustains a **$34.6\times$ stronger** initial output gradient norm than MSE and jumps to **98.7%** test accuracy in Epoch 1, while MSE stalls at **46.3%**.
+At $y = 1, \hat{y} = 0.01$, BCE cancels $\sigma'(z)$ for a $50.5\times$ stronger theoretical error signal than MSE ($|\delta_{\text{BCE}}| = 0.99$ vs. $|\delta_{\text{MSE}}| = 0.0196$). Under adverse saturated initialization on MNIST Binary ($\hat{y} \approx 0.011$), BCE sustains a **$34.6\times$ stronger** initial output gradient norm (`1.0677` vs. `0.0308`) and jumps to **98.70%** test accuracy in Epoch 1, while MSE stalls at **46.30%** before both reach **99.90%** by Epoch 20.
 
 ![BCE vs. MSE Gradient Saturation Diagnostics](assets/bce_vs_mse_saturation.png)
 
@@ -47,10 +47,11 @@ Pure NumPy tracks TensorFlow / Keras loss and accuracy trajectories across epoch
 
 ## Key Technical Highlights
 
-* **Pure-NumPy Backpropagation:** Arbitrary layer widths, ReLU hidden units, Sigmoid and Softmax outputs, mini-batch SGD, BCE/MSE/CCE losses, and configurable `dtype` (`float64` default).
-* **Numerical Verification:**
+* **Pure-NumPy Backpropagation:** Arbitrary layer widths, ReLU hidden units, overflow-free piecewise Sigmoid and Softmax outputs, mini-batch SGD, BCE/MSE/CCE losses, and `float32`/`float64`-safe `dtype` support (`float64` default).
+* **Numerical & Framework Verification:**
   * Two-sided finite-difference gradient checks across binary and 2-hidden-layer multi-class networks (relative Frobenius error $\le 1.8 \times 10^{-10}$).
-  * Weight-injection parity tests against Keras autograd matching forward passes and 1-step SGD updates to $< 10^{-7}$ (`float32` precision floor vs. `ScratchMLP`'s `float64`).
+  * Weight-injection parity tests against Keras autograd matching forward passes (`<= 9.3e-8`), scalar batch loss (`<= 1.2e-7`), and 1-step SGD updates (`<= 6.4e-8`).
+  * Dedicated `float32` smoke test verifying overflow-free `sigmoid` on extreme logits (`±500`) and finite boundary loss on `{0.0, 1.0}` predictions.
 * **One-vs-All vs. Softmax CCE:** Explains the $1/K$ gradient attenuation in multi-output BCE and compares OvA Sigmoid against Softmax + CCE on 10-class MNIST ($93.31\%$ vs. $95.03\%$).
 * **Variance-Compensated Initialization:** Truncated normal He and Glorot initializers on $[-2\sigma, 2\sigma]$ divided by $c = \sqrt{1 - \frac{4\phi(2)}{2\Phi(2) - 1}} \approx 0.8796$ to match Keras target variance.
 * **Leak-Free Pipeline:** `StandardScaler` fit strictly on training splits, unified stratified splits across all datasets, and passive diagnostic curve logging (`X_eval`) with zero test-set tuning.
