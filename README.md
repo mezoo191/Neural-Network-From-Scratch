@@ -6,101 +6,91 @@
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-Metrics%20%26%20EDA-F7931E.svg?logo=scikit-learn&logoColor=white)](https://scikit-learn.org/)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-F37626.svg?logo=jupyter&logoColor=white)](https://jupyter.org/)
 
-An end-to-end Machine Learning and Deep Learning project implementing a fully vectorized **Multilayer Perceptron (MLP)** from mathematical first principles using pure **NumPy**, accompanied by Exploratory Data Analysis (EDA), diagnostic learning curves, and rigorous empirical benchmarking against **TensorFlow / Keras**.
+An end-to-end Machine Learning and Deep Learning project implementing a fully vectorized **Multilayer Perceptron (MLP)** from mathematical first principles using pure **NumPy**, verified with finite-difference gradient checking and step-by-step **TensorFlow / Keras** autograd parity, and benchmarked across 5 random seeds on **Iris** and **MNIST**.
 
 ---
 
-## 📌 Project Overview & Technical Highlights
+## Project Overview & Technical Highlights
 
-Rather than treating neural network frameworks as black boxes, this project builds and trains deep feedforward networks from ground up:
-* **Vectorized Analytical Backpropagation:** Complete manual derivation and implementation of mini-batch gradient descent and the multivariate chain rule across arbitrary layer depths.
-* **Dual-Task Architecture:**
-  * **Binary Classification:** Single Sigmoid output unit with decision boundary $P(Y=1 \mid X) \ge 0.5$ on **Iris (Setosa vs. Non-Setosa)** and **MNIST (Digit 0 vs. Digit 1)**.
-  * **Multi-Class Classification:** One-vs-All multi-sigmoid architecture ($K$ independent output units) on **Iris (3 Species)** and **MNIST (10 Digits)**.
-* **Loss Function Dynamics (BCE vs. MSE):** Mathematical proof and empirical verification showing why Binary Cross-Entropy eliminates output gradient saturation and converges significantly faster than Mean Squared Error on Sigmoid outputs.
-* **Weight Initialization & Vanishing Gradient Mitigation:** He (Kaiming) normal initialization for ReLU hidden layers to preserve variance, combined with Xavier (Glorot) initialization for Sigmoid output units.
-* **Leak-Free Data Preprocessing:** Strict prevention of data leakage by fitting scalers and encoders exclusively on training partitions, paired with unified index-based stratification.
-* **Full Data Science Lifecycle:** Exploratory data analysis, feature correlation matrices, class distributions, sample image grids, side-by-side loss/accuracy curves, and confusion matrices.
-* **Fair Baseline Benchmarking:** Matched architectures and hyperparameters against TensorFlow/Keras, evaluated with identical test metrics and execution runtime tracking.
+Rather than treating neural network frameworks as black boxes, this project derives, implements, verifies, and benchmarks deep feedforward networks from scratch:
+
+* **Vectorized Analytical Backpropagation:** Complete derivation and pure-NumPy implementation of mini-batch SGD, activations (`ReLU`, `Sigmoid`, `Softmax`), and the multivariate chain rule across arbitrary layer depths.
+* **Numerical & Framework Verification:**
+  * Two-sided finite-difference gradient checks across all 4 loss/activation configurations (including 2-hidden-layer networks), achieving relative Frobenius errors $\le 1.8 \times 10^{-10}$.
+  * Exact weight-injection parity testing against Keras autograd, matching forward activations and 1-step SGD updates to $< 10^{-7}$ (the `float32` precision floor).
+* **Binary & Multi-Class Architectures:**
+  * **Binary Classification ($K = 1$):** Single Sigmoid output unit on **Iris (Setosa vs. Other)** and **MNIST (Digit 0 vs. Digit 1)**.
+  * **Multi-Class Classification ($K > 1$):** Comparison of **One-vs-All multi-sigmoid (BCE)** (including the $1/K$ gradient attenuation effect) and **Softmax + Categorical Cross-Entropy (CCE)** on **Iris (3 Species)** and **MNIST (10 Digits)**.
+* **Loss Dynamics & Gradient Saturation (BCE vs. MSE):** Mathematical proof and adverse-initialization stress test ($b^{[L]} = -4.5$) showing BCE sustains a $33.6\times$ stronger initial output gradient norm than MSE and recovers to $98.10\%$ accuracy in 1 epoch vs. $47.50\%$ for MSE.
+* **Variance-Compensated Initialization:** Truncated normal He Normal (for ReLU hidden layers) and Glorot/Xavier Normal (for output layers), scaled by $c = 0.87962566103423978$ to match Keras's exact post-truncation variance.
+* **Leak-Free Workflow & Multi-Seed Benchmarking:** `StandardScaler` fit strictly on training splits, unified stratified partitioning, and 5-seed evaluation ($[42, 101, 202, 303, 404]$) reported as $\text{mean} \pm \text{std}$.
 
 ---
 
-## 📊 Final Benchmark Results: NumPy Scratch vs. TensorFlow / Keras
+## Final Multi-Seed Benchmark Results: NumPy Scratch vs. TensorFlow / Keras
 
-Both implementations were evaluated on identical stratified test sets using `scikit-learn` metrics:
+All models were evaluated across **5 random seeds** (`[42, 101, 202, 303, 404]`) on identical stratified hold-out test sets using `scikit-learn` accuracy and Macro F1:
 
-| Task / Dataset | Architecture | Loss | Model Implementation | Test Accuracy (%) | Test Macro F1 | Training Time (s) |
+| Task / Dataset | Architecture | Loss | Implementation | Test Accuracy (%) | Test Macro F1 | Training Time (s) |
 |---|---|---|---|:---:|:---:|:---:|
-| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | **NumPy Scratch MLP** | **100.00%** | **1.0000** | **0.034s** |
-| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | TensorFlow / Keras | 100.00% | 1.0000 | 3.865s |
-| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | **NumPy Scratch MLP** | **99.80%** | **0.9981** | **0.457s** |
-| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | TensorFlow / Keras | 99.90% | 0.9990 | 1.802s |
-| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE | **NumPy Scratch MLP** | **90.00%** | **0.8997** | **0.082s** |
-| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE | TensorFlow / Keras | 96.67% | 0.9666 | 7.336s |
-| **MNIST Multi-Class** (*10 Digits*) | $784 \to 64 \to 10$ | BCE | **NumPy Scratch MLP** | **95.45%** | **0.9539** | **2.462s** |
-| **MNIST Multi-Class** (*10 Digits*) | $784 \to 64 \to 10$ | BCE | TensorFlow / Keras | 91.15% | 0.9098 | 4.283s |
+| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | **NumPy Scratch MLP** | **100.00% ± 0.00%** | **1.0000 ± 0.0000** | **0.039s ± 0.003s** |
+| **Iris Binary** (*Setosa vs. Other*) | $4 \to 8 \to 1$ | BCE | TensorFlow / Keras | 100.00% ± 0.00% | 1.0000 ± 0.0000 | 3.677s ± 0.026s |
+| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | **NumPy Scratch MLP** | **99.90% ± 0.00%** | **0.9990 ± 0.0000** | **0.527s ± 0.020s** |
+| **MNIST Binary** (*Digit 0 vs. 1*) | $784 \to 32 \to 1$ | BCE | TensorFlow / Keras | 99.90% ± 0.00% | 0.9990 ± 0.0000 | 1.884s ± 0.030s |
+| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE (OvA) | **NumPy Scratch MLP** | **96.00% ± 2.49%** | **0.9600 ± 0.0249** | **0.092s ± 0.002s** |
+| **Iris Multi-Class** (*3 Species*) | $4 \to 16 \to 8 \to 3$ | BCE (OvA) | TensorFlow / Keras | 96.67% ± 2.11% | 0.9666 ± 0.0211 | 7.126s ± 0.048s |
+| **MNIST 10-Class** (*OvA BCE*) | $784 \to 64 \to 10$ | BCE (OvA) | **NumPy Scratch MLP** | **93.31% ± 0.29%** | **0.9323 ± 0.0029** | **3.607s ± 0.136s** |
+| **MNIST 10-Class** (*OvA BCE*) | $784 \to 64 \to 10$ | BCE (OvA) | TensorFlow / Keras | 93.44% ± 0.11% | 0.9335 ± 0.0012 | 6.306s ± 0.090s |
+| **MNIST 10-Class** (*Softmax CCE*) | $784 \to 64 \to 10$ | CCE (Softmax) | **NumPy Scratch MLP** | **95.03% ± 0.41%** | **0.9497 ± 0.0042** | **3.633s ± 0.172s** |
+| **MNIST 10-Class** (*Softmax CCE*) | $784 \to 64 \to 10$ | CCE (Softmax) | TensorFlow / Keras | 94.70% ± 0.42% | 0.9464 ± 0.0042 | 6.180s ± 0.071s |
 
 ---
 
-## 📐 Mathematical Formulation
+## Mathematical Formulation
 
 ### 1. Forward Propagation
 Given input mini-batch $a^{[0]} = X \in \mathbb{R}^{m \times d_{\text{in}}}$:
-$$z^{[l]} = a^{[l-1]} W^{[l]} + b^{[l]}, \quad \text{for } l = 1, \dots, L$$
-$$a^{[l]} = g^{[l]}(z^{[l]})$$
+$$z^{[l]} = a^{[l-1]} W^{[l]} + b^{[l]}, \quad a^{[l]} = g^{[l]}(z^{[l]}), \quad l = 1, \dots, L$$
 * **Hidden Layers:** $g(z) = \max(0, z)$ (ReLU)
-* **Output Layer:** $\sigma(z) = \frac{1}{1 + e^{-z}}$ (Sigmoid)
+* **Output Layer (Binary & OvA Multi-Class):** $\sigma(z) = \frac{1}{1 + e^{-z}}$ (Sigmoid)
+* **Output Layer (Categorical Multi-Class):** $\text{softmax}(z)_k = \frac{e^{z_k - \max_j z_j}}{\sum_{j=1}^K e^{z_j - \max_j z_j}}$
 
-### 2. Loss Function & Output Gradient Derivation
-#### Binary Cross-Entropy (BCE):
-$$\mathcal{L}_{\text{BCE}} = -\frac{1}{m} \sum_{i=1}^m \left[ y_i \log(\hat{y}_i + \epsilon) + (1 - y_i) \log(1 - \hat{y}_i + \epsilon) \right]$$
-Taking the partial derivative with respect to output pre-activation $z^{[L]}$:
-$$\delta^{[L]} = \frac{\partial \mathcal{L}}{\partial z^{[L]}} = \frac{\partial \mathcal{L}}{\partial \hat{y}} \cdot \frac{\partial \hat{y}}{\partial z^{[L]}} = \left( -\frac{y}{\hat{y}} + \frac{1 - y}{1 - \hat{y}} \right) \cdot \hat{y}(1 - \hat{y}) = \mathbf{\hat{y} - y}$$
+### 2. Loss Functions & Output Gradients (Aligned with Keras Scaling)
+For mini-batch size $m$ and $K$ output units:
 
-> **Why BCE is superior for Sigmoids:** The $\hat{y}(1 - \hat{y})$ term in the Sigmoid derivative is canceled out by the cross-entropy denominator. The resulting error gradient $\delta^{[L]} = \hat{y} - y$ is linear with respect to prediction error, avoiding the gradient saturation and vanishing gradient stall of MSE.
+* **Binary Cross-Entropy (BCE) + Sigmoid:**
+  $$\mathcal{L}_{\text{BCE}} = -\frac{1}{m \cdot K} \sum_{i=1}^m \sum_{k=1}^K \left[ y_{ik} \log(\hat{y}_{ik}) + (1 - y_{ik}) \log(1 - \hat{y}_{ik}) \right] \implies \delta_i^{[L]} = \frac{1}{K}(\hat{y}_i - y_i)$$
+  The $\hat{y}(1 - \hat{y})$ Sigmoid derivative cancels out cleanly, preventing output gradient saturation.
 
-#### Mean Squared Error (MSE):
-$$\mathcal{L}_{\text{MSE}} = \frac{1}{m} \sum_{i=1}^m \|y_i - \hat{y}_i\|^2 \implies \delta^{[L]} = 2 \cdot (\hat{y} - y) \odot \hat{y}(1 - \hat{y})$$
-*(Aligned exactly with Keras MSE gradient scaling).* When predictions are saturated near $0$ or $1$, $\hat{y}(1 - \hat{y}) \to 0$, stifling learning even if the prediction is completely incorrect.
+* **Mean Squared Error (MSE) + Sigmoid:**
+  $$\mathcal{L}_{\text{MSE}} = \frac{1}{m \cdot K} \sum_{i=1}^m \sum_{k=1}^K (y_{ik} - \hat{y}_{ik})^2 \implies \delta_i^{[L]} = \frac{2}{K}(\hat{y}_i - y_i) \odot \hat{y}_i(1 - \hat{y}_i)$$
+  Retains the uncancelled $\sigma'(z) = \hat{y}(1 - \hat{y})$ term, causing severe vanishing gradients when predictions are confidently wrong.
 
-### 3. Backpropagation (Vectorized Chain Rule)
+* **Categorical Cross-Entropy (CCE) + Softmax (one-hot targets, $\sum_k y_{ik} = 1$):**
+  $$\mathcal{L}_{\text{CCE}} = -\frac{1}{m} \sum_{i=1}^m \sum_{k=1}^K y_{ik} \log(\hat{y}_{ik}) \implies \delta_i^{[L]} = \hat{y}_i - y_i$$
+  Avoids the $1/K$ gradient dilution of One-vs-All BCE, yielding faster and higher-accuracy convergence on 10-class MNIST ($95.03\%$ vs. $93.31\%$).
+
+### 3. Backpropagation & SGD Updates
 For hidden layers $l = L-1, \dots, 1$:
 $$\delta^{[l]} = \left( \delta^{[l+1]} (W^{[l+1]})^T \right) \odot \mathbb{I}(z^{[l]} > 0)$$
-Parameter gradients and updates:
 $$\frac{\partial \mathcal{L}}{\partial W^{[l]}} = \frac{1}{m} (a^{[l-1]})^T \delta^{[l]}, \quad \frac{\partial \mathcal{L}}{\partial b^{[l]}} = \frac{1}{m} \sum_{i=1}^m \delta^{[l]}_i$$
 $$W^{[l]} \leftarrow W^{[l]} - \eta \frac{\partial \mathcal{L}}{\partial W^{[l]}}, \quad b^{[l]} \leftarrow b^{[l]} - \eta \frac{\partial \mathcal{L}}{\partial b^{[l]}}$$
 
 ---
 
-## 📂 Repository Structure
-
-```
-.
-├── Neural_Network_From_Scratch.ipynb  # Main portfolio notebook (fully executed with plots & tables)
-├── Project_Portfolio.ipynb            # Duplicate portfolio notebook for easy sharing
-├── Project.ipynb                      # Original coursework baseline
-├── project_audit.md                   # Initial audit report of coursework requirements
-├── requirements.txt                   # Dependency specification
-└── README.md                          # Comprehensive documentation
-```
-
----
-
-## 🚀 Getting Started & Reproduction
+## Getting Started & Reproduction
 
 ### 1. Clone & Set Up Environment
 ```bash
 git clone <your-repo-url>
 cd <repo-name>
 
-# Create virtual environment (optional but recommended)
 python -m venv venv
-# On Windows:
+# Windows:
 .\venv\Scripts\activate
-# On Unix/macOS:
+# Unix/macOS:
 source venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
 ```
 
@@ -108,29 +98,29 @@ pip install -r requirements.txt
 ```bash
 jupyter notebook Neural_Network_From_Scratch.ipynb
 ```
-The notebook is pre-executed, so all markdown derivations, training curves, confusion matrices, and benchmark tables render immediately on GitHub or nbviewer.
+The notebook is cleanly pre-executed top-to-bottom (`[1]`–`[16]`), so all derivations, verification checks, training curves, confusion matrices, and multi-seed benchmark tables render immediately on GitHub or nbviewer.
 
 ---
 
-## 💼 Suggested CV & LinkedIn Descriptions
+## Suggested CV & LinkedIn Descriptions
 
 ### For your CV / Resume:
-> **Deep Learning from First Principles: Vectorized Multilayer Perceptron (NumPy vs. TensorFlow)**
-> * Engineered a fully vectorized deep feedforward neural network from scratch using pure NumPy, implementing mini-batch SGD, analytical backpropagation, and He/Xavier weight initializations.
-> * Formulated dual-task architectures supporting single-sigmoid binary classification and multi-sigmoid One-vs-All multi-class classification across Iris and MNIST datasets.
-> * Conducted mathematical and empirical loss dynamic analysis, demonstrating why Binary Cross-Entropy resolves output gradient saturation compared to MSE.
-> * Benchmarked training curves, confusion matrices, and inference latency against TensorFlow/Keras, achieving **100% accuracy** on binary tasks and **95.45% accuracy** on 10-class MNIST.
+> **Deep Learning from First Principles: Vectorized Multilayer Perceptron (NumPy vs. TensorFlow / Keras)**
+> * Built a fully vectorized MLP from scratch in pure NumPy supporting arbitrary depth, ReLU/Sigmoid/Softmax activations, BCE/MSE/CCE losses, and variance-compensated truncated normal He/Glorot initialization.
+> * Verified analytical backpropagation with two-sided finite-difference gradient checks (relative Frobenius error $\le 1.8 \times 10^{-10}$) and 1-step SGD parity testing against Keras autograd ($< 10^{-7}$).
+> * Proved mathematically and empirically under adverse saturation ($b^{[L]} = -4.5$) that BCE preserves a $33.6\times$ stronger initial output gradient than MSE and recovers to $98.1\%$ test accuracy in 1 epoch vs. $47.5\%$.
+> * Benchmarked 5-seed accuracy, Macro F1, and CPU training runtime against TensorFlow/Keras across Iris and MNIST, matching Keras parity (**100.0%** Iris Binary, **99.9%** MNIST Binary, **96.0%** Iris 3-Class, **95.0%** MNIST 10-Class Softmax).
 
 ### For your LinkedIn Post:
-> 🚀 **Deep Learning from First Principles: Neural Network in Pure NumPy vs. TensorFlow**
+> **Deep Learning from First Principles: Building & Verifying a Vectorized Neural Network in Pure NumPy vs. TensorFlow / Keras**
 >
-> While frameworks like PyTorch and TensorFlow make it easy to call `model.fit()`, understanding the mathematical machinery underneath is essential for real ML engineering.
+> Calling `model.fit()` is easy, but deriving and verifying the linear algebra and calculus underneath completely changes how you debug real models.
 >
-> In this project, I implemented a modular **Multilayer Perceptron (MLP)** from scratch using only **NumPy**, derived the analytical gradients via the multivariate chain rule, and benchmarked it against **TensorFlow/Keras**:
+> In this project, I built a vectorized **Multilayer Perceptron (MLP)** from scratch in **pure NumPy** and benchmarked it across 5 random seeds against **TensorFlow / Keras**:
 >
-> 🔹 **Architectural Versatility:** Single-unit Sigmoids for binary classification (Iris Setosa & MNIST 0 vs 1) and One-vs-All multi-sigmoid outputs for multi-class classification (Iris 3-class & MNIST 10-digit).  
-> 🔹 **BCE vs. MSE Gradient Dynamics:** Formulated and proved why Binary Cross-Entropy eliminates output gradient saturation by canceling out the $\sigma'(z)$ term.  
-> 🔹 **Benchmark:** Matched TensorFlow's accuracy across all datasets (**100% on binary, 95.45% on MNIST 10-class**) while achieving significantly lower dispatch overhead on small-to-medium scale datasets.  
-> 🔹 **Diagnostic Evaluation:** Full exploratory data analysis, epoch-by-epoch loss/accuracy curves, and confusion matrices.
+> * **Verified to Floating-Point Precision:** Passed two-sided finite-difference gradient checks across binary and 2-hidden-layer multi-class networks (relative error $\le 1.8 \times 10^{-10}$) and matched Keras autograd forward passes + 1-step SGD updates to $< 10^{-7}$ (`float32` floor).
+> * **BCE vs. MSE Saturation Stress Test:** Under an adverse saturated initialization ($b^{[L]} = -4.5$), BCE maintained a $33.6\times$ stronger initial gradient norm than MSE and jumped to **98.1%** test accuracy in Epoch 1 (while MSE stayed stalled at **47.5%**).
+> * **One-vs-All Sigmoid vs. Softmax + CCE:** Analyzed why multi-output BCE dilutes gradients by $1/K$ and showed Softmax + CCE boosting 10-class MNIST accuracy from **93.3%** to **95.0%**.
+> * **5-Seed Benchmark Parity:** Matched TensorFlow / Keras across every task (**100%** Iris Binary, **99.9%** MNIST Binary, **96.0%** Iris 3-Class, **95.0%** MNIST 10-Class) with significantly lower CPU training overhead on small-to-medium workloads.
 >
-> 🔗 Check out the full code and derivations on GitHub: [link]
+> Full notebook, derivations, and diagnostics on GitHub: [link]
